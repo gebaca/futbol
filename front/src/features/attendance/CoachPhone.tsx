@@ -1,0 +1,247 @@
+import { useEffect, useState } from 'react';
+import { z } from 'zod';
+import { Button, Choice, FindPlayer, IconButton, Panel, PlayerRow, PlayerTile, ScreenHeader, StatusLabel, SyncBar, UrgentAlert } from '../../components';
+import type { Status } from '../../components/types';
+import type { Player, Register } from '../../api/schemas';
+import { answerNotHere, choiceDetail, currentAlert, fillPresent, firstName, openAlert, parentStatus, setStatus, shortName, undo, type LocalRegister } from './register';
+import { readStored, writeStored } from './storage';
+import type { CoachRegister } from './useCoachRegister';
+import { useFocusAfter } from './useFocusAfter';
+
+const viewKey = 'academy-demo-view';
+const viewSchema = z.object({ faces: z.boolean(), outdoor: z.boolean() });
+
+const callOutForAlert = () => {
+  // Browsers allow vibration and sound only after someone has used the page.
+  if (!navigator.userActivation?.hasBeenActive) return;
+  navigator.vibrate?.([200, 100, 200]);
+  try {
+    const audio = new AudioContext();
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.frequency.value = 880;
+    volume.gain.value = 0.08;
+    tone.connect(volume).connect(audio.destination);
+    tone.onended = () => void audio.close();
+    tone.start();
+    tone.stop(audio.currentTime + 0.3);
+  } catch {
+    // No sound available: the alert is still on the screen.
+  }
+};
+
+interface Props {
+  local: LocalRegister;
+  server: Register;
+  sync: CoachRegister['sync'];
+  clock: string;
+  update: (next: LocalRegister) => void;
+  onRetry: () => void;
+}
+
+export function CoachPhone({ local, server, sync, clock, update, onRetry }: Props) {
+  const [view, setView] = useState(() => readStored(viewKey, viewSchema) ?? { faces: false, outdoor: false });
+  const [picked, setPicked] = useState<number | null>(null);
+  const [calling, setCalling] = useState(false);
+  const [spoken, setSpoken] = useState('');
+  const { container, focusNext } = useFocusAfter<HTMLDivElement>();
+
+  const { players, session } = server;
+  const online = local.online;
+  const statusOf = (player: Player) => local.marks[player.id].status;
+  const count = (status: Status) => players.filter((player) => statusOf(player) === status).length;
+  const left = count('unrecorded');
+  const absent = count('absent');
+  const late = count('late');
+  const justified = count('justified');
+  const done = left === 0;
+
+  const alert = currentAlert(local, server.alert);
+  const alertPlayer = alert ? players.find((player) => player.id === alert.playerId) : undefined;
+  const alertOpen = alertPlayer && !['present', 'late'].includes(statusOf(alertPlayer));
+  const asked = alert && alertOpen && (alert.step === 'sent' || alert.step === 'opened') ? alertPlayer : undefined;
+  const lost = alert && alertOpen && alert.step === 'missing' ? alertPlayer : undefined;
+  const chosen = done && !asked ? players.find((player) => player.id === picked) : undefined;
+
+  const newAlertId = alert?.step === 'sent' ? alert.id : null;
+  useEffect(() => {
+    if (newAlertId !== null) callOutForAlert();
+  }, [newAlertId]);
+
+  const changeView = (next: Partial<typeof view>) => {
+    const merged = { ...view, ...next };
+    setView(merged);
+    writeStored(viewKey, merged);
+  };
+
+  const record = (player: Player, status: Status, focus: string) => {
+    const next = setStatus(local, player, status, clock, alert);
+    const missing = Object.values(next.marks).filter((mark) => mark.status === 'absent').length;
+    focusNext(focus);
+    setPicked(null);
+    setSpoken(`${player.name} ${status === 'unrecorded' ? 'cleared' : status}. ${missing} absent.`);
+    update(next);
+  };
+
+  const tap = (player: Player) => {
+    if (asked) {
+      focusNext('alert');
+      setSpoken(`Answer the alert about ${firstName(asked.name)} first.`);
+    } else if (done) {
+      focusNext('sheet');
+      setPicked(player.id);
+    } else record(player, statusOf(player) === 'unrecorded' ? 'absent' : 'unrecorded', `tile-${player.id}`);
+  };
+
+  const closeSheet = () => {
+    if (picked !== null) focusNext(`tile-${picked}`);
+    setPicked(null);
+  };
+
+  const call = () => {
+    setCalling(true);
+    setSpoken('Calling the academy. This demo calls nobody.');
+    setTimeout(() => setCalling(false), 4000);
+  };
+
+  const last = local.history.at(-1);
+  const undoButton = (variant: 'quiet' | 'plain') =>
+    last && (
+      <Button variant={variant} size="action" icon="undo" detail={last.label} label={`Undo: ${last.label}`} onClick={() => {
+        const next = undo(local);
+        const reopened = next.alert?.step === 'opened' && next.alert.id === server.alert?.id;
+        focusNext(reopened ? 'alert' : 'title');
+        setPicked(null);
+        setSpoken(`Undone: ${last.label}`);
+        update(next);
+      }}>Undo</Button>
+    );
+
+  const findBox = lost && <FindPlayer name={lost.name} firstName={firstName(lost.name)} calling={calling} onCall={call} onHere={() => record(lost, 'present', 'title')} />;
+
+  const order: Status[] = ['absent', 'late', 'justified', 'present'];
+  const listed = players
+    .filter((player) => player !== lost && (['absent', 'late', 'justified'].includes(statusOf(player)) || (statusOf(player) === 'present' && server.notices[player.id])))
+    .sort((a, b) => Number(Boolean(server.explanations[b.id])) - Number(Boolean(server.explanations[a.id])) || order.indexOf(statusOf(a)) - order.indexOf(statusOf(b)));
+
+  const gone = absent + late + justified;
+  const size = !done || (gone === 0 && !chosen && !asked) ? 'large' : gone <= 2 && !chosen && !asked && !lost ? 'medium' : 'small';
+  const rowHeight = { large: 134, medium: 106, small: 98 }[size];
+
+  const title = absent > 0 ? (absent === 1 ? '1 player missing' : `${absent} players missing`) : justified ? 'Everyone else is here' : late ? 'Everyone has arrived' : 'Everyone is here';
+  const explanation = chosen && server.explanations[chosen.id];
+  const choices: ('justified' | 'present' | 'late' | 'absent')[] = [...(chosen && (explanation || statusOf(chosen) === 'justified') ? ['justified' as const] : []), 'present', 'late', 'absent'];
+
+  return (
+    <div ref={container} data-theme={view.outdoor ? 'outdoor' : undefined} className="flex h-full flex-col overflow-y-auto bg-pitch-ground text-pitch-ink">
+      <div role="status" className="sr-only">{spoken}</div>
+      {asked && <div role="alert" className="sr-only">Urgent. {asked.name}'s parent says {firstName(asked.name)} should be at training.</div>}
+      <ScreenHeader title={session.team} detail={`Training ${session.start}`}>
+        <IconButton icon="sun" label="Outdoor mode" pressed={view.outdoor} onClick={() => changeView({ outdoor: !view.outdoor })} />
+        <Button label={view.faces ? 'Shirts: show numbers instead of faces' : 'Faces: show faces instead of numbers'} onClick={() => changeView({ faces: !view.faces })}>{view.faces ? 'Shirts' : 'Faces'}</Button>
+      </ScreenHeader>
+      <SyncBar state={sync} onRetry={onRetry} />
+
+      <div className="type-prompt flex flex-none items-center gap-3 px-5 pt-2.5 pb-0.5">
+        <span tabIndex={-1} data-focus={done ? undefined : 'title'} className="flex-1 outline-none">{done ? 'Tap to correct a player' : "Tap anyone who isn't here"}</span>
+        <span role="img" aria-label={`${players.length - left} of ${players.length} recorded`}>{players.length - left}/{players.length}</span>
+      </div>
+
+      <div className="relative min-h-52 flex-1">
+        <svg aria-hidden="true" viewBox="0 0 390 590" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <path d="M0 0h390v74H0ZM0 148h390v74H0ZM0 296h390v74H0ZM0 444h390v74H0Z" fill="var(--pitch-stripe)" />
+          <g fill="none" stroke="var(--pitch-line)" strokeWidth="2">
+            <path d="M8 8H382V582H8ZM8 295H382M110 8V70H280V8M110 582V520H280V582" />
+            <circle cx="195" cy="295" r="56" />
+          </g>
+        </svg>
+        <div className="absolute inset-0 grid content-start gap-1.5 overflow-y-auto px-3 py-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(4.6rem, 1fr))', gridAutoRows: `minmax(${rowHeight}px, auto)` }}>
+          {players.map((player) => (
+            <PlayerTile
+              key={player.id}
+              name={player.name}
+              number={player.number}
+              status={statusOf(player)}
+              label={shortName(player, players)}
+              view={view.faces ? 'face' : 'shirt'}
+              portrait={player.portrait}
+              size={size}
+              showStatus={!done && statusOf(player) === 'present'}
+              hint={done ? 'Tap to change' : statusOf(player) === 'unrecorded' ? 'Tap to mark absent' : 'Tap to clear'}
+              focusKey={`tile-${player.id}`}
+              onClick={() => tap(player)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {asked && alert ? (
+        <UrgentAlert
+          name={asked.name}
+          firstName={firstName(asked.name)}
+          focusKey="alert"
+          detail={alert.step === 'sent' ? `Sent ${alert.sentAt}. The academy has this alert too.` : `Sent ${alert.sentAt}. The academy has this alert too, and the parent can see that you opened it.`}
+          onOpen={alert.step === 'sent' ? () => { focusNext('alert'); update(openAlert(local, alert)); } : undefined}
+          onHere={() => record(asked, 'present', 'title')}
+          onNotHere={() => {
+            focusNext('title');
+            setSpoken(`${asked.name} is still missing. The parent and academy can see this.`);
+            update(answerNotHere(local, asked, alert));
+          }}
+        />
+      ) : chosen ? (
+        <div role="group" aria-label="Correct this player" onKeyDown={(event) => { if (event.key === 'Escape') closeSheet(); }}>
+          <Panel tone="surface" focusKey="sheet" title={`${chosen.name}, number ${chosen.number}`} action={<Button onClick={closeSheet}>Cancel</Button>}>
+            {explanation && (
+              <div className="mb-2.5 bg-attention px-3.5 py-2.5 text-on-attention">
+                <div className="type-control">Parent says: {explanation.reason}</div>
+                {explanation.note && <div className="type-body wrap-anywhere">{explanation.note}</div>}
+              </div>
+            )}
+            <div className="flex flex-col gap-2">
+              {choices.map((status) => (
+                <Choice
+                  key={status}
+                  status={status}
+                  selected={statusOf(chosen) === status}
+                  detail={choiceDetail(status, statusOf(chosen), Boolean(server.notices[chosen.id]), chosen === lost, clock, session.noticeAt, online)}
+                  onClick={() => (statusOf(chosen) === status ? closeSheet() : record(chosen, status, `tile-${chosen.id}`))}
+                />
+              ))}
+            </div>
+          </Panel>
+        </div>
+      ) : done ? (
+        <Panel title={title} focusKey="title" summary={`${count('present')} present, ${late} late, ${absent} absent${justified ? `, ${justified} justified` : ''}`} action={undoButton('plain')}>
+          {(lost || listed.length > 0) && (
+            <div className="max-h-56 overflow-y-auto">
+              {findBox}
+              {listed.map((player) => {
+                const status = statusOf(player);
+                return (
+                  <PlayerRow key={player.id} name={player.name} portrait={player.portrait} detail={parentStatus(player, local.marks[player.id], server, clock, online)}>
+                    {status !== 'absent' ? <StatusLabel status={status} />
+                      : server.explanations[player.id] ? <Button variant="strong" label={`Review: ${player.name}`} onClick={() => { focusNext('sheet'); setPicked(player.id); }}>Review</Button>
+                      : <Button variant="strong" label={`Arrived: ${player.name}`} onClick={() => record(player, 'late', 'title')}>Arrived</Button>}
+                  </PlayerRow>
+                );
+              })}
+            </div>
+          )}
+        </Panel>
+      ) : (
+        <>
+          {findBox}
+          <div className="flex flex-none gap-2.5 bg-bar px-4 pt-3 pb-5">
+            {undoButton('quiet')}
+            <Button grow size="action" variant={absent ? 'primary' : 'quiet'} onClick={() => {
+              focusNext('title');
+              setSpoken(`Register complete. ${absent} absent.`);
+              update(fillPresent(local, clock));
+            }}>{left === players.length ? 'Everyone is here' : left === 1 ? 'Mark the last player present' : `Mark the other ${left} present`}</Button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

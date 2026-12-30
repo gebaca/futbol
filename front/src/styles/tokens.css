@@ -1,0 +1,97 @@
+/* Every design value lives here. Change one and the demo and the design system page both follow. */
+:root {
+  --pitch-green: #0a5c36;
+  --pitch-ground: var(--pitch-green);
+  --pitch-stripe: #0c653c;
+  --pitch-line: #2f7d56;
+  --pitch-ink: #ffffff;
+  --bar: #073f25;
+  --on-bar: #ffffff;
+  --surface: #ffffff;
+  --surface-selected: #e4e8e5;
+  --ink: #0a3d25;
+  --attention: #ffd21f;
+  --on-attention: #17110c;
+  --present-fill: #ffffff;
+  --present-ink: #0a4a2c;
+  --absent-fill: #17110c;
+  --absent-ink: #ffffff;
+  --late-fill: #ffd21f;
+  --late-ink: #17110c;
+  --justified-fill: #aebbb3;
+  --justified-stripe: #7f8f86;
+  --justified-ink: #17110c;
+  --urgent: #17110c;
+  --on-urgent: #ffffff;
+  --drawing-ground: var(--pitch-green);
+  --drawing-line: #2f7d56;
+  --drawing-white: #ffffff;
+  --drawing-black: #17110c;
+  --face-ground: #d5eadd;
+  --focus: #1557ff;
+
+  --font-sans: 'Saira Semi Condensed', 'Arial Narrow', Arial, sans-serif;
+
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --radius-control: 12px;
+  --radius-round: 50%;
+  --target-min: 48px;
+  --target-action: 60px;
+  --row-height: 64px;
+  --bar-height: 44px;
+  --border-control: 2px;
+  --border-sheet: 3px;
+  --shirt-stroke: 2.5;
+  --shirt-stroke-outdoor: 3.5;
+}
+
+/* High contrast for direct sunlight. */
+[data-theme="outdoor"] {
+  --pitch-ground: #ffffff;
+  --pitch-stripe: #ffffff;
+  --pitch-line: #cfd6d1;
+  --pitch-ink: #000000;
+  --bar: #000000;
+  --present-fill: #bfe8cf;
+  --present-ink: #000000;
+}
+
+/* Tailwind names: bg-surface, text-ink, border-ink and so on. */
+@theme inline {
+  --color-pitch-green: var(--pitch-green);
+  --color-pitch-ground: var(--pitch-ground);
+  --color-pitch-stripe: var(--pitch-stripe);
+  --color-pitch-line: var(--pitch-line);
+  --color-pitch-ink: var(--pitch-ink);
+  --color-bar: var(--bar);
+  --color-on-bar: var(--on-bar);
+  --color-surface: var(--surface);
+  --color-surface-selected: var(--surface-selected);
+  --color-ink: var(--ink);
+  --color-attention: var(--attention);
+  --color-on-attention: var(--on-attention);
+  --color-present-fill: var(--present-fill);
+  --color-present-ink: var(--present-ink);
+  --color-absent-fill: var(--absent-fill);
+  --color-absent-ink: var(--absent-ink);
+  --color-late-fill: var(--late-fill);
+  --color-late-ink: var(--late-ink);
+  --color-justified-fill: var(--justified-fill);
+  --color-justified-stripe: var(--justified-stripe);
+  --color-justified-ink: var(--justified-ink);
+  --color-urgent: var(--urgent);
+  --color-on-urgent: var(--on-urgent);
+  --color-drawing-ground: var(--drawing-ground);
+  --color-drawing-line: var(--drawing-line);
+  --color-drawing-white: var(--drawing-white);
+  --color-drawing-black: var(--drawing-black);
+  --color-face-ground: var(--face-ground);
+  --color-focus: var(--focus);
+}

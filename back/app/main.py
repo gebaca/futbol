@@ -1,28 +1,25 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.v1.endpoints import players  # Importamos el archivo de jugadores
 
-# 1. Inicializamos FastAPI
 app = FastAPI(
     title="Football Academy SaaS API",
-    description="Backend de alto rendimiento para gestión deportiva",
+    description="Backend de alto rendimiento con arquitectura modular",
     version="1.0.0"
 )
 
-# 2. Configuración de seguridad CORS
-# Esto es OBLIGATORIO para que tu React (puerto 5173) pueda pedirle datos a Python (puerto 8000)
+# Seguridad CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"], # El pase de invitado para tu Front
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
-    allow_methods=["*"], # Permite borrar, editar, crear y leer
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# 3. Tu primera ruta de prueba (Endpoint)
+# Incluimos las rutas de jugadores bajo el prefijo /api/v1/players
+app.include_router(players.router, prefix="/api/v1/players", tags=["Players"])
+
 @app.get("/")
 def read_root():
-    return {
-        "status": "online",
-        "project": "Football Academy SaaS",
-        "version": "1.0.0"
-    }
+    return {"status": "online", "version": "1.0.0"}

@@ -1,0 +1,339 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "A. Team sheet",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Missing.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "C. Missing first",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Pitch.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "B. Squad on the pitch",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Register.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "register",
+      "title": "Register, start here",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "RegisterComplete.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "register",
+      "title": "Complete, waiting for late players",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "RegisterFaces.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "register",
+      "title": "Faces view, in progress",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "RegisterLarge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "register",
+      "title": "Squad of 25, not sent",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "RegisterCorrect.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Correcting a player",
+      "page": "register",
+      "is_interactive": true
+    },
+    "RegisterOutdoor.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Outdoor mode",
+      "page": "register",
+      "is_interactive": true
+    },
+    "ParentLock.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Lock screen, start here",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentAbsent.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Absent",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentExplain.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Explain absence",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentHelp.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Dani should be there",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentArrived.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Arrived late",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentCorrection.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Correction",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentLate.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Absent, sent late",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "CoachAlert.dc.html": {
+      "x": 0,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Urgent: a parent expects Dani",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "CoachReply.dc.html": {
+      "x": 470,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Parent explained the absence",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "CoachJustified.dc.html": {
+      "x": 940,
+      "y": 1264,
+      "w": 390,
+      "h": 844,
+      "title": "Justified absence",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "ParentFound.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "The coach has found Dani",
+      "page": "messages",
+      "is_interactive": true
+    },
+    "LibraryList.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Library, start here",
+      "page": "library",
+      "is_interactive": true
+    },
+    "LibraryEmpty.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "No results",
+      "page": "library",
+      "is_interactive": true
+    },
+    "LibraryExercise.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Exercise with its variants",
+      "page": "library",
+      "is_interactive": true
+    },
+    "LibraryQuick.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Quick save",
+      "page": "library",
+      "is_interactive": true
+    },
+    "LibraryPublish.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Finish and publish",
+      "page": "library",
+      "is_interactive": true
+    },
+    "LibraryDuplicate.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Possible duplicate",
+      "page": "library",
+      "is_interactive": true
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-29T19:03:06.489Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "library",
+    "view": "canvas"
+  },
+  "notes": {
+    "chosen": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "register",
+      "text": "Attendance: the chosen register",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "heading": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Attendance: three directions",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "parent": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "messages",
+      "text": "What the parent sees",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "coach": {
+      "kind": "title1",
+      "maxW": 1330,
+      "page": "messages",
+      "text": "What the coach sees",
+      "w": 240,
+      "x": 0,
+      "y": 1004
+    },
+    "library": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "library",
+      "text": "Exercise library",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Pitch.dc.html",
+    "Missing.dc.html",
+    "Register.dc.html",
+    "RegisterFaces.dc.html",
+    "RegisterComplete.dc.html",
+    "RegisterLarge.dc.html",
+    "RegisterCorrect.dc.html",
+    "RegisterOutdoor.dc.html",
+    "ParentLock.dc.html",
+    "ParentAbsent.dc.html",
+    "ParentExplain.dc.html",
+    "ParentHelp.dc.html",
+    "ParentArrived.dc.html",
+    "ParentCorrection.dc.html",
+    "ParentLate.dc.html",
+    "CoachAlert.dc.html",
+    "CoachReply.dc.html",
+    "CoachJustified.dc.html",
+    "ParentFound.dc.html",
+    "LibraryList.dc.html",
+    "LibraryEmpty.dc.html",
+    "LibraryExercise.dc.html",
+    "LibraryQuick.dc.html",
+    "LibraryPublish.dc.html",
+    "LibraryDuplicate.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "directions",
+      "name": "Three directions"
+    },
+    {
+      "id": "register",
+      "name": "Chosen register"
+    },
+    {
+      "id": "messages",
+      "name": "Parent messages"
+    },
+    {
+      "id": "library",
+      "name": "Exercise library"
+    }
+  ],
+  "title": "Football academy register screens"
+}

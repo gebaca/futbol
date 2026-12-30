@@ -1,1 +1,22 @@
 @import 'tailwindcss';
+@import './styles/tokens.css';
+@import './styles/components.css';
+
+body {
+  margin: 0;
+  background: #eef2ef;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h1:focus,
+h2:focus,
+h3:focus {
+  outline: none;
+}
