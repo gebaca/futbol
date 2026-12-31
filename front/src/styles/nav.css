@@ -1,0 +1,58 @@
+/* Shared by the app and the case study, which are separate pages. Moving between them, the bar stays
+   where it is, the line slides to the new link and the page fades. Older browsers just change page. */
+@view-transition {
+  navigation: auto;
+}
+
+.site-nav {
+  view-transition-name: site-nav;
+}
+
+.site-nav a {
+  position: relative;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--motion-change);
+}
+
+.site-nav a:hover {
+  text-decoration-color: currentColor;
+}
+
+.site-nav a[aria-current]:hover {
+  text-decoration-color: transparent;
+}
+
+.nav-mark {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #ffd21f;
+  view-transition-name: nav-mark;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-enter);
+  animation-timing-function: var(--motion-ease);
+}
+
+/* The line is one flat colour, so it stretches between links of different lengths. */
+::view-transition-old(nav-mark),
+::view-transition-new(nav-mark) {
+  height: 100%;
+}
+
+/* A scroll bar can appear or go between pages. The words keep their size instead of stretching with the bar. */
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  width: auto;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}

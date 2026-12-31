@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import { tr } from '../lang';
 import { Button, IconButton } from './Button';
 import { Fade } from './Fade';
 import { Icon } from './Icon';
@@ -7,10 +8,10 @@ import { statusWords } from './types';
 export type SyncState = 'offline' | 'syncing' | 'synced' | 'failed';
 
 const syncWords: Record<SyncState, string> = {
-  offline: 'Offline. Changes are saved on this phone',
-  syncing: 'Sending changes…',
-  synced: 'All changes saved',
-  failed: 'Not sent yet, but safe on this phone',
+  offline: tr('Offline. Changes are saved on this phone', 'Sin conexión. Los cambios se guardan en este móvil'),
+  syncing: tr('Sending changes…', 'Enviando cambios…'),
+  synced: tr('All changes saved', 'Todos los cambios guardados'),
+  failed: tr('Not sent yet, but safe on this phone', 'Sin enviar, pero guardado en este móvil'),
 };
 
 export function SyncBar({ state = 'synced', onRetry }: { state?: SyncState; onRetry?: () => void }) {
@@ -18,7 +19,7 @@ export function SyncBar({ state = 'synced', onRetry }: { state?: SyncState; onRe
     <div className="ac-sync type-detail" role="status">
       <span key={state} className="ac-fade"><Icon name={state} size={20} weight={2} /></span>
       <span className="ac-grow"><Fade>{syncWords[state]}</Fade></span>
-      {state === 'failed' && onRetry && <Button variant="primary" onClick={onRetry}>Retry</Button>}
+      {state === 'failed' && onRetry && <Button variant="primary" onClick={onRetry}>{tr('Retry', 'Reintentar')}</Button>}
     </div>
   );
 }
@@ -32,7 +33,7 @@ export interface ScreenHeaderProps {
   children?: ReactNode;
 }
 
-export function ScreenHeader({ title, detail, onBack, backLabel = 'Back', children }: ScreenHeaderProps) {
+export function ScreenHeader({ title, detail, onBack, backLabel = tr('Back', 'Volver'), children }: ScreenHeaderProps) {
   return (
     <header className="ac-header">
       {onBack && <IconButton icon="back" label={backLabel} plain onClick={onBack} />}
@@ -59,7 +60,7 @@ export function Choice({ status, selected = false, detail, onClick }: ChoiceProp
       <Icon name={status} size={26} weight={2.8} />
       <span className="ac-grow">
         <span className="type-choice">{statusWords[status]}</span>
-        <span className="type-detail">{selected ? 'Recorded now' : detail}</span>
+        <span className="type-detail">{selected ? tr('Recorded now', 'Registrado ahora') : detail}</span>
       </span>
     </button>
   );

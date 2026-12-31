@@ -1,11 +1,13 @@
+import { tr } from '../lang';
+
 export type Status = 'unrecorded' | 'present' | 'absent' | 'late' | 'justified';
 
 export const statusWords: Record<Status, string> = {
-  unrecorded: 'Not recorded',
-  present: 'Present',
-  absent: 'Absent',
-  late: 'Late',
-  justified: 'Justified',
+  unrecorded: tr('Not recorded', 'Sin registrar'),
+  present: tr('Present', 'Presente'),
+  absent: tr('Absent', 'Ausente'),
+  late: tr('Late', 'Tarde'),
+  justified: tr('Justified', 'Justificada'),
 };
 
 /** An invented, drawn portrait. The demo never uses photos of real children. */

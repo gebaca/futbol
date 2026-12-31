@@ -1,7 +1,8 @@
+import { tr } from '../../lang';
 import type { Player, Session } from '../schemas';
 
 // Every name and face here is invented.
-export const session: Session = { id: 1, team: 'Under-12 Blue', academy: 'Vallverd Academy', start: '17:30', end: '19:00', noticeAt: '17:45' };
+export const session: Session = { id: 1, team: tr('Under-12 Blue', 'Sub-12 Azul'), academy: tr('Vallverd Academy', 'Academia Vallverd'), start: '17:30', end: '19:00', noticeAt: '17:45' };
 
 const skin = ['#f0c7a4', '#d9a07a', '#a86f4b', '#f4d3b8', '#7d4e35'];
 const hair = ['#2b1d16', '#6b4226', '#15110f', '#b9803f'];

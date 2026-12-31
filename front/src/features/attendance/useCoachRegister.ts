@@ -13,7 +13,7 @@ const localSchema = z.object({
   marks: registerSchema.shape.marks,
   alert: alertSchema,
   online: z.boolean(),
-  history: z.array(z.object({ marks: registerSchema.shape.marks, alert: alertSchema, label: z.string() })),
+  history: z.array(z.object({ marks: registerSchema.shape.marks, alert: alertSchema, label: z.object({ action: z.enum(['unrecorded', 'present', 'absent', 'late', 'justified', 'notHere', 'fill']), who: z.string() }) })),
 });
 
 /** The coach's register: saved on this phone first, then sent when there is a connection. */

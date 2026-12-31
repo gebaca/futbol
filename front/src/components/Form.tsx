@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { tr } from '../lang';
 import { Button, IconButton } from './Button';
 import { Icon } from './Icon';
 
@@ -105,9 +106,9 @@ export function Stepper({ label, value, error, onLess, onMore }: StepperProps) {
         <div className="type-prompt">{label}</div>
         <Need id={id}>{error}</Need>
       </div>
-      <IconButton icon="minus" label={`${label}: less`} onClick={onLess} />
+      <IconButton icon="minus" label={`${label}: ${tr('less', 'menos')}`} onClick={onLess} />
       <output className="type-control">{value}</output>
-      <IconButton icon="plus" label={`${label}: more`} onClick={onMore} />
+      <IconButton icon="plus" label={`${label}: ${tr('more', 'más')}`} onClick={onMore} />
     </div>
   );
 }
@@ -120,7 +121,7 @@ export function FoldedSection({ name, summary, onOpen }: { name: string; summary
         <div className="type-control">{name}</div>
         <div className="type-detail">{summary}</div>
       </div>
-      <Button label={`Change ${name.toLowerCase()}`} onClick={onOpen}>Change</Button>
+      <Button label={`${tr('Change', 'Cambiar')} ${name.toLowerCase()}`} onClick={onOpen}>{tr('Change', 'Cambiar')}</Button>
     </div>
   );
 }

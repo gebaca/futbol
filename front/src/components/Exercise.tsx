@@ -1,3 +1,4 @@
+import { tr } from '../lang';
 import type { Drawing } from './types';
 
 type Kind = 'white' | 'black' | 'joker' | 'cone' | 'ball';
@@ -18,7 +19,7 @@ const points = (drawing: Drawing): [Exclude<Kind, 'ball'>, [number, number][]][]
   ['joker', drawing.jokers ?? []],
 ];
 
-const defaultNames = { white: 'With the ball', black: 'Defenders', joker: 'Joker', cone: 'Cone' };
+const defaultNames = { white: tr('With the ball', 'Con balón'), black: tr('Defenders', 'Defensas'), joker: tr('Joker', 'Comodín'), cone: tr('Cone', 'Cono') };
 
 export type ExerciseDrawingProps =
   | { drawing: Drawing; small: true }

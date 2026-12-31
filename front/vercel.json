@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/demo", "destination": "/index.html" },
-    { "source": "/design-system", "destination": "/index.html" }
+    { "source": "/design-system", "destination": "/index.html" },
+    { "source": "/demo/es", "destination": "/es.html" },
+    { "source": "/design-system/es", "destination": "/es.html" }
   ]
 }

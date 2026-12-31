@@ -1,12 +1,14 @@
 import { useForm } from '@tanstack/react-form';
 import { z } from 'zod';
 import { Button, FilterChips, Icon, TextField } from '../../components';
+import { tr } from '../../lang';
+import { reasonWords } from './register';
 import type { Explanation } from '../../api/schemas';
 
-const reasons = ['Ill', 'Family', 'School', 'Other'];
+const reasons = Object.keys(reasonWords);
 const formSchema = z.object({
-  reason: z.string().refine((reason) => reasons.includes(reason), 'Choose a reason first'),
-  note: z.string().max(300, 'Keep the note under 300 characters'),
+  reason: z.string().refine((reason) => reasons.includes(reason), tr('Choose a reason first', 'Elige primero un motivo')),
+  note: z.string().max(300, tr('Keep the note under 300 characters', 'La nota no puede pasar de 300 caracteres')),
 });
 
 interface Props {
@@ -30,27 +32,27 @@ export function ExplainForm({ firstName, initial, sending, failed, onDraft, onSe
   return (
     <form noValidate className="flex flex-1 flex-col bg-surface text-ink" onSubmit={(event) => { event.preventDefault(); void form.handleSubmit(); }}>
       <div className="flex-1 p-5">
-        <h3 tabIndex={-1} data-focus="title" className="type-panel-title mb-3.5">Why isn't {firstName} at training?</h3>
+        <h3 tabIndex={-1} data-focus="title" className="type-panel-title mb-3.5">{tr(`Why isn't ${firstName} at training?`, `¿Por qué ${firstName} no está en el entrenamiento?`)}</h3>
         <form.Field name="reason">
           {(field) => (
             <>
               {field.state.meta.errors.length > 0 && (
                 <p role="alert" className="type-control mb-2.5 flex items-center gap-2"><Icon name="failed" />{field.state.meta.errors[0]?.message}</p>
               )}
-              <FilterChips label="Reason" items={reasons} selected={[field.state.value]} onPick={field.handleChange} />
+              <FilterChips label={tr('Reason', 'Motivo')} items={Object.values(reasonWords)} selected={[reasonWords[field.state.value]]} onPick={(word) => field.handleChange(reasons.find((reason) => reasonWords[reason] === word) ?? '')} />
             </>
           )}
         </form.Field>
         <div className="mt-5">
           <form.Field name="note">
-            {(field) => <TextField multiline label="Add a note (optional)" hint="You don't need to share medical details." value={field.state.value} onChange={field.handleChange} error={field.state.meta.errors[0]?.message} />}
+            {(field) => <TextField multiline label={tr('Add a note (optional)', 'Añade una nota (opcional)')} hint={tr("You don't need to share medical details.", 'No hace falta que des detalles médicos.')} value={field.state.value} onChange={field.handleChange} error={field.state.meta.errors[0]?.message} />}
           </form.Field>
         </div>
       </div>
       <div className="ac-message-actions">
-        {failed && <p role="alert" className="ac-fade type-control flex items-center gap-2"><Icon name="failed" /><span className="flex-1">Your explanation hasn't been sent. What you wrote is still here. Try again.</span></p>}
-        <p className="type-detail ml-1">Only academy staff can see this.</p>
-        <Button type="submit" variant="strong" size="action">{sending && !failed ? 'Sending…' : 'Send explanation'}</Button>
+        {failed && <p role="alert" className="ac-fade type-control flex items-center gap-2"><Icon name="failed" /><span className="flex-1">{tr("Your explanation hasn't been sent. What you wrote is still here. Try again.", 'Tu explicación no se ha enviado. Lo que has escrito sigue aquí. Inténtalo de nuevo.')}</span></p>}
+        <p className="type-detail ml-1">{tr('Only academy staff can see this.', 'Solo lo ve el personal de la academia.')}</p>
+        <Button type="submit" variant="strong" size="action">{sending && !failed ? tr('Sending…', 'Enviando…') : tr('Send explanation', 'Enviar explicación')}</Button>
       </div>
     </form>
   );

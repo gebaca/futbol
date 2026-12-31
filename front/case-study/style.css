@@ -1,3 +1,5 @@
+@import '../src/styles/nav.css';
+
 :root {
   --green: #0a5c36;
   --deep: #073f25;
@@ -190,9 +192,11 @@ nav a {
   min-height: 48px;
   padding: 0;
   font-weight: 700;
+}
+nav:not(.site) a {
   text-decoration: none;
 }
-nav a:hover {
+nav:not(.site) a:hover {
   text-decoration: underline;
 }
 nav.site {
@@ -206,14 +210,9 @@ nav.site a {
   align-items: center;
   min-height: 48px;
   padding: 0;
-  border-bottom: 4px solid transparent;
-  border-top: 4px solid transparent;
 }
 nav.site .lang {
   margin-left: auto;
-}
-nav.site a[aria-current] {
-  border-bottom-color: var(--yellow);
 }
 nav.site a:focus-visible {
   outline-offset: -3px;

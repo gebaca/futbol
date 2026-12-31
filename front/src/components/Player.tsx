@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
+import { tr } from '../lang';
 import { Fade } from './Fade';
 import { Icon, StatusMark } from './Icon';
 import { statusWords, type PortraitLook, type Status } from './types';
@@ -74,7 +75,7 @@ export function PlayerTile({ name, number, status = 'unrecorded', label = name.s
   const long = label.split(/[ -]/).some((word) => word.length > 7);
   const text = long ? 'type-player-long' : size === 'large' ? 'type-player' : 'type-player-compact';
   return (
-    <button type="button" className="ac-tile" style={wave ? { '--wave': `${wave}ms` } as CSSProperties : undefined} data-status={status} data-focus={focusKey} onClick={onClick} aria-label={`${name}, number ${number}, ${statusWords[status]}${hint ? `. ${hint}` : ''}`}>
+    <button type="button" className="ac-tile" style={wave ? { '--wave': `${wave}ms` } as CSSProperties : undefined} data-status={status} data-focus={focusKey} onClick={onClick} aria-label={`${name}, ${tr('number', 'número')} ${number}, ${statusWords[status]}${hint ? `. ${hint}` : ''}`}>
       <svg aria-hidden="true" viewBox="0 0 78 74" width={artWidth[size]}>
         {view === 'shirt' ? (
           <ShirtArt status={status} number={number} id={id} />

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Button, Choice, Fade, FindPlayer, IconButton, Panel, PlayerRow, PlayerTile, ScreenHeader, StatusLabel, SyncBar, Toast, UrgentAlert } from '../../components';
+import { tr } from '../../lang';
 import type { ToastMessage } from '../../components/Toast';
 import type { Status } from '../../components/types';
 import type { Player, Register } from '../../api/schemas';
-import { answerNotHere, choiceDetail, currentAlert, fillPresent, firstName, openAlert, parentStatus, setStatus, shortName, undo, type LocalRegister } from './register';
+import { absentCount, answerNotHere, choiceDetail, currentAlert, fillPresent, firstName, labelText, openAlert, parentStatus, presentCount, reasonWords, setStatus, shortName, undo, verbs, type LocalRegister } from './register';
 import { readStored, writeStored } from './storage';
 import type { CoachRegister } from './useCoachRegister';
 import { useFocusAfter } from './useFocusAfter';
@@ -92,14 +93,15 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
   const [seenSync, setSeenSync] = useState(sync);
   if (seenSync !== sync) {
     setSeenSync(sync);
-    if (sync === 'offline') showToast('Offline. Changes are saved on this phone', 'offline');
-    else if (sync === 'failed') showToast('Not sent yet, but safe on this phone', 'failed');
-    else if (seenSync === 'offline') showToast(sync === 'syncing' ? 'Back online. Sending changes' : 'Back online. All changes saved', sync);
+    if (sync === 'offline') showToast(tr('Offline. Changes are saved on this phone', 'Sin conexión. Los cambios se guardan en este móvil'), 'offline');
+    else if (sync === 'failed') showToast(tr('Not sent yet, but safe on this phone', 'Sin enviar, pero guardado en este móvil'), 'failed');
+    else if (seenSync === 'offline') showToast(sync === 'syncing' ? tr('Back online. Sending changes', 'Con conexión. Enviando cambios') : tr('Back online. All changes saved', 'Con conexión. Todo guardado'), sync);
   }
   const [seenAlertId, setSeenAlertId] = useState<number | null>(null);
   if (newAlertId !== null && newAlertId !== seenAlertId && alertPlayer) {
     setSeenAlertId(newAlertId);
-    showToast(`Urgent: ${firstName(alertPlayer.name)}'s parent says ${firstName(alertPlayer.name)} should be here`, 'failed', 'urgent');
+    const who = firstName(alertPlayer.name);
+    showToast(tr(`Urgent: ${who}'s parent says ${who} should be here`, `Urgente: la familia de ${who} dice que tendría que estar aquí`), 'failed', 'urgent');
   }
 
   const changeView = (next: Partial<typeof view>) => {
@@ -113,7 +115,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
     const missing = Object.values(next.marks).filter((mark) => mark.status === 'absent').length;
     focusNext(focus);
     setPicked(null);
-    const words = `${player.name} ${status === 'unrecorded' ? 'cleared' : status}. ${missing} absent.`;
+    const words = `${player.name} ${verbs[status]}. ${absentCount(missing)}.`;
     // While the register is open, the shirt itself shows the change.
     if (done && status !== 'unrecorded') say(words, status);
     else setSpoken(words);
@@ -123,7 +125,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
   const tap = (player: Player) => {
     if (asked) {
       focusNext('alert');
-      say(`Answer the alert about ${firstName(asked.name)} first`, 'failed');
+      say(tr(`Answer the alert about ${firstName(asked.name)} first`, `Responde primero a la alerta sobre ${firstName(asked.name)}`), 'failed');
     } else if (done) {
       focusNext('sheet');
       setPicked(player.id);
@@ -137,21 +139,21 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
 
   const call = () => {
     setCalling(true);
-    say('Calling the academy. This demo calls nobody.', 'phone');
+    say(tr('Calling the academy. This demo calls nobody.', 'Llamando a la academia. Esta demo no llama a nadie.'), 'phone');
     setTimeout(() => setCalling(false), 4000);
   };
 
   const last = local.history.at(-1);
   const undoButton = (variant: 'quiet' | 'plain') =>
     last && (
-      <Button variant={variant} size="action" icon="undo" detail={last.label} label={`Undo: ${last.label}`} onClick={() => {
+      <Button variant={variant} size="action" icon="undo" detail={labelText(last.label)} label={`${tr('Undo', 'Deshacer')}: ${labelText(last.label)}`} onClick={() => {
         const next = undo(local);
         const reopened = next.alert?.step === 'opened' && next.alert.id === server.alert?.id;
         focusNext(reopened ? 'alert' : 'title');
         setPicked(null);
-        say(`Undone: ${last.label}`, 'undo');
+        say(`${tr('Undone', 'Deshecho')}: ${labelText(last.label)}`, 'undo');
         update(next);
-      }}>Undo</Button>
+      }}>{tr('Undo', 'Deshacer')}</Button>
     );
 
   const findBox = lost && <FindPlayer name={lost.name} firstName={firstName(lost.name)} calling={calling} onCall={call} onHere={() => record(lost, 'present', 'title')} />;
@@ -165,24 +167,24 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
   const size = !done || (gone === 0 && !chosen && !asked) ? 'large' : gone <= 2 && !chosen && !asked && !lost ? 'medium' : 'small';
   const rowHeight = { large: 134, medium: 106, small: 98 }[size];
 
-  const title = absent > 0 ? (absent === 1 ? '1 player missing' : `${absent} players missing`) : justified ? 'Everyone else is here' : late ? 'Everyone has arrived' : 'Everyone is here';
+  const title = absent > 0 ? (absent === 1 ? tr('1 player missing', 'Falta 1 jugador') : tr(`${absent} players missing`, `Faltan ${absent} jugadores`)) : justified ? tr('Everyone else is here', 'El resto está aquí') : late ? tr('Everyone has arrived', 'Ya han llegado todos') : tr('Everyone is here', 'Están todos');
   const explanation = chosen && server.explanations[chosen.id];
   const choices: ('justified' | 'present' | 'late' | 'absent')[] = [...(chosen && (explanation || statusOf(chosen) === 'justified') ? ['justified' as const] : []), 'present', 'late', 'absent'];
 
   return (
     <div ref={container} data-theme={view.outdoor ? 'outdoor' : undefined} className="flex h-full flex-col overflow-y-auto bg-pitch-ground text-pitch-ink">
       <div role="status" className="sr-only">{spoken}</div>
-      {asked && <div role="alert" className="sr-only">Urgent. {asked.name}'s parent says {firstName(asked.name)} should be at training.</div>}
-      <ScreenHeader title={session.team} detail={`Training ${session.start}`}>
-        <IconButton icon="sun" label="Outdoor mode" pressed={view.outdoor} onClick={() => changeView({ outdoor: !view.outdoor })} />
-        <Button label={view.faces ? 'Shirts: show numbers instead of faces' : 'Faces: show faces instead of numbers'} onClick={() => changeView({ faces: !view.faces })}>{view.faces ? 'Shirts' : 'Faces'}</Button>
+      {asked && <div role="alert" className="sr-only">{tr(`Urgent. ${asked.name}'s parent says ${firstName(asked.name)} should be at training.`, `Urgente. La familia de ${asked.name} dice que ${firstName(asked.name)} tendría que estar en el entrenamiento.`)}</div>}
+      <ScreenHeader title={session.team} detail={`${tr('Training', 'Entrenamiento')} ${session.start}`}>
+        <IconButton icon="sun" label={tr('Outdoor mode', 'Modo exterior')} pressed={view.outdoor} onClick={() => changeView({ outdoor: !view.outdoor })} />
+        <Button label={view.faces ? tr('Shirts: show numbers instead of faces', 'Camisetas: mostrar números en vez de caras') : tr('Faces: show faces instead of numbers', 'Caras: mostrar caras en vez de números')} onClick={() => changeView({ faces: !view.faces })}>{view.faces ? tr('Shirts', 'Camisetas') : tr('Faces', 'Caras')}</Button>
       </ScreenHeader>
       <Toast message={toast} />
       <SyncBar state={shownSync} onRetry={onRetry} />
 
       <div className="type-prompt flex flex-none items-center gap-3 px-5 pt-2.5 pb-0.5">
-        <span tabIndex={-1} data-focus={done ? undefined : 'title'} className="flex-1 outline-none"><Fade>{done ? 'Tap to correct a player' : "Tap anyone who isn't here"}</Fade></span>
-        <span role="img" aria-label={`${players.length - left} of ${players.length} recorded`}><Fade>{`${players.length - left}/${players.length}`}</Fade></span>
+        <span tabIndex={-1} data-focus={done ? undefined : 'title'} className="flex-1 outline-none"><Fade>{done ? tr('Tap to correct a player', 'Toca para corregir') : tr("Tap anyone who isn't here", 'Toca a quien no esté')}</Fade></span>
+        <span role="img" aria-label={tr(`${players.length - left} of ${players.length} recorded`, `${players.length - left} de ${players.length} registrados`)}><Fade>{`${players.length - left}/${players.length}`}</Fade></span>
       </div>
 
       <div className="relative min-h-40 flex-1">
@@ -205,7 +207,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
               portrait={player.portrait}
               size={size}
               showStatus={!done && statusOf(player) === 'present'}
-              hint={done ? 'Tap to change' : statusOf(player) === 'unrecorded' ? 'Tap to mark absent' : 'Tap to clear'}
+              hint={done ? tr('Tap to change', 'Toca para cambiar') : statusOf(player) === 'unrecorded' ? tr('Tap to mark absent', 'Toca para marcar ausencia') : tr('Tap to clear', 'Toca para borrar')}
               focusKey={`tile-${player.id}`}
               wave={i * 12}
               onClick={() => tap(player)}
@@ -219,21 +221,21 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
           name={asked.name}
           firstName={firstName(asked.name)}
           focusKey="alert"
-          detail={alert.step === 'sent' ? `Sent ${alert.sentAt}. The academy has this alert too.` : `Sent ${alert.sentAt}. The academy has this alert too, and the parent can see that you opened it.`}
+          detail={alert.step === 'sent' ? tr(`Sent ${alert.sentAt}. The academy has this alert too.`, `Enviada a las ${alert.sentAt}. La academia también la tiene.`) : tr(`Sent ${alert.sentAt}. The academy has this alert too, and the parent can see that you opened it.`, `Enviada a las ${alert.sentAt}. La academia también la tiene, y la familia ve que la has abierto.`)}
           onOpen={alert.step === 'sent' ? () => { focusNext('alert'); update(openAlert(local, alert)); } : undefined}
           onHere={() => record(asked, 'present', 'title')}
           onNotHere={() => {
             focusNext('title');
-            say(`${asked.name} is still missing. The parent and academy can see this.`, 'absent');
+            say(tr(`${asked.name} is still missing. The parent and academy can see this.`, `${asked.name} sigue sin aparecer. La familia y la academia lo ven.`), 'absent');
             update(answerNotHere(local, asked, alert));
           }}
         />
       ) : chosen ? (
-        <div role="group" aria-label="Correct this player" onKeyDown={(event) => { if (event.key === 'Escape') closeSheet(); }}>
-          <Panel tone="surface" focusKey="sheet" title={`${chosen.name}, number ${chosen.number}`} action={<Button onClick={closeSheet}>Cancel</Button>}>
+        <div role="group" aria-label={tr('Correct this player', 'Corregir a este jugador')} onKeyDown={(event) => { if (event.key === 'Escape') closeSheet(); }}>
+          <Panel tone="surface" focusKey="sheet" title={`${chosen.name}, ${tr('number', 'número')} ${chosen.number}`} action={<Button onClick={closeSheet}>{tr('Cancel', 'Cancelar')}</Button>}>
             {explanation && (
               <div className="mb-2.5 bg-attention px-3.5 py-2.5 text-on-attention">
-                <div className="type-control">Parent says: {explanation.reason}</div>
+                <div className="type-control">{tr('Parent says', 'La familia dice')}: {reasonWords[explanation.reason] ?? explanation.reason}</div>
                 {explanation.note && <div className="type-body wrap-anywhere">{explanation.note}</div>}
               </div>
             )}
@@ -251,7 +253,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
           </Panel>
         </div>
       ) : done ? (
-        <Panel title={title} focusKey="title" summary={`${count('present')} present, ${late} late, ${absent} absent${justified ? `, ${justified} justified` : ''}`} action={undoButton('plain')}>
+        <Panel title={title} focusKey="title" summary={`${presentCount(count('present'))}, ${late} ${tr('late', 'tarde')}, ${absentCount(absent)}${justified ? `, ${justified} ${tr('justified', justified === 1 ? 'justificada' : 'justificadas')}` : ''}`} action={undoButton('plain')}>
           {(lost || listed.length > 0) && (
             <div className="max-h-56 overflow-y-auto">
               {findBox}
@@ -260,8 +262,8 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
                 return (
                   <PlayerRow key={player.id} name={player.name} portrait={player.portrait} detail={parentStatus(player, local.marks[player.id], server, clock, online)}>
                     {status !== 'absent' ? <StatusLabel status={status} />
-                      : server.explanations[player.id] ? <Button variant="strong" label={`Review: ${player.name}`} onClick={() => { focusNext('sheet'); setPicked(player.id); }}>Review</Button>
-                      : <Button variant="strong" label={`Arrived: ${player.name}`} onClick={() => record(player, 'late', 'title')}>Arrived</Button>}
+                      : server.explanations[player.id] ? <Button variant="strong" label={`${tr('Review', 'Revisar')}: ${player.name}`} onClick={() => { focusNext('sheet'); setPicked(player.id); }}>{tr('Review', 'Revisar')}</Button>
+                      : <Button variant="strong" label={`${tr('Arrived', 'Ha llegado')}: ${player.name}`} onClick={() => record(player, 'late', 'title')}>{tr('Arrived', 'Ha llegado')}</Button>}
                   </PlayerRow>
                 );
               })}
@@ -275,9 +277,9 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
             {undoButton('quiet')}
             <Button grow size="action" variant={absent ? 'primary' : 'quiet'} onClick={() => {
               focusNext('title');
-              say(`Register complete. ${absent} absent.`, 'present');
+              say(`${tr('Register complete', 'Lista completa')}. ${absentCount(absent)}.`, 'present');
               update(fillPresent(local, clock));
-            }}>{left === players.length ? 'Everyone is here' : left === 1 ? 'Mark the last player present' : `Mark the other ${left} present`}</Button>
+            }}>{left === players.length ? tr('Everyone is here', 'Están todos') : left === 1 ? tr('Mark the last player present', 'Marcar presente a quien queda') : tr(`Mark the other ${left} present`, `Marcar presentes a los otros ${left}`)}</Button>
           </div>
         </>
       )}
