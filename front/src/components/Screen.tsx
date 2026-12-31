@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 import { Button, IconButton } from './Button';
+import { Fade } from './Fade';
 import { Icon } from './Icon';
 import { statusWords } from './types';
 
@@ -15,8 +16,8 @@ const syncWords: Record<SyncState, string> = {
 export function SyncBar({ state = 'synced', onRetry }: { state?: SyncState; onRetry?: () => void }) {
   return (
     <div className="ac-sync type-detail" role="status">
-      <Icon name={state} size={20} weight={2} />
-      <span className="ac-grow">{syncWords[state]}</span>
+      <span key={state} className="ac-fade"><Icon name={state} size={20} weight={2} /></span>
+      <span className="ac-grow"><Fade>{syncWords[state]}</Fade></span>
       {state === 'failed' && onRetry && <Button variant="primary" onClick={onRetry}>Retry</Button>}
     </div>
   );
@@ -79,8 +80,8 @@ export function Panel({ title, tone = 'attention', summary, action, titleRef, fo
     <section className="ac-panel" data-tone={tone} aria-label={title}>
       <div className="ac-panel-head">
         <div className="ac-grow">
-          <h3 ref={titleRef} tabIndex={-1} data-focus={focusKey} className={tone === 'surface' ? 'type-sheet-title' : 'type-panel-title'}>{title}</h3>
-          {summary && <div className="type-summary">{summary}</div>}
+          <h3 ref={titleRef} tabIndex={-1} data-focus={focusKey} className={tone === 'surface' ? 'type-sheet-title' : 'type-panel-title'}><Fade>{title}</Fade></h3>
+          {summary && <div className="type-summary"><Fade>{summary}</Fade></div>}
         </div>
         {action}
       </div>

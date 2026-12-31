@@ -14,6 +14,7 @@ const paths = {
   camera: 'M4 7h4l2-3h4l2 3h4v13H4ZM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3',
   back: 'M15 5l-7 7 7 7',
+  expand: 'M6 9l6 6 6-6',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8',
   offline: 'M4 4l16 16M7 18h10M8 9a5 5 0 0 0-1 9M11 7a5 5 0 0 1 6 5a3 3 0 0 1 2 5',
@@ -36,7 +37,7 @@ export function Icon({ name, size = 22, weight = 2.4 }: { name: IconName; size?:
 export function StatusMark({ status, transform, weight }: { status: Status; transform: string; weight: number }) {
   if (status === 'unrecorded') return null;
   return (
-    <g transform={transform}>
+    <g key={status} transform={transform}>
       <path className="ac-s-mark" d={paths[status]} strokeWidth={weight} />
     </g>
   );

@@ -9,11 +9,22 @@ const formSchema = z.object({
   note: z.string().max(300, 'Keep the note under 300 characters'),
 });
 
-export function ExplainForm({ firstName, initial, onSend }: { firstName: string; initial: Explanation | null; onSend: (explanation: Explanation) => void }) {
+interface Props {
+  firstName: string;
+  initial: Explanation | null;
+  sending: boolean;
+  failed: boolean;
+  /** Called on every change, so leaving the form never loses what was typed. */
+  onDraft: (draft: Explanation) => void;
+  onSend: (explanation: Explanation) => void;
+}
+
+export function ExplainForm({ firstName, initial, sending, failed, onDraft, onSend }: Props) {
   const form = useForm({
     defaultValues: initial ?? { reason: '', note: '' },
     validators: { onSubmit: formSchema },
-    onSubmit: ({ value }) => onSend({ reason: value.reason, note: value.note.trim() }),
+    listeners: { onChange: ({ formApi }) => onDraft(formApi.state.values) },
+    onSubmit: ({ value }) => !sending && onSend({ reason: value.reason, note: value.note.trim() }),
   });
 
   return (
@@ -37,8 +48,9 @@ export function ExplainForm({ firstName, initial, onSend }: { firstName: string;
         </div>
       </div>
       <div className="ac-message-actions">
+        {failed && <p role="alert" className="ac-fade type-control flex items-center gap-2"><Icon name="failed" /><span className="flex-1">Your explanation hasn't been sent. What you wrote is still here. Try again.</span></p>}
         <p className="type-detail ml-1">Only academy staff can see this.</p>
-        <Button type="submit" variant="strong" size="action">Send explanation</Button>
+        <Button type="submit" variant="strong" size="action">{sending && !failed ? 'Sending…' : 'Send explanation'}</Button>
       </div>
     </form>
   );

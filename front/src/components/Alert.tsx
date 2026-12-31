@@ -1,4 +1,5 @@
 import { Button } from './Button';
+import { Fade } from './Fade';
 import { Icon } from './Icon';
 
 export interface UrgentAlertProps {
@@ -19,9 +20,9 @@ export function UrgentAlert({ name, firstName, detail, focusKey, onOpen, onHere,
       <div className="ac-alert-head">
         <Icon name="failed" size={34} />
         <div className="ac-grow">
-          <h3 tabIndex={-1} data-focus={focusKey} className="type-panel-title">{onOpen ? 'Urgent alert' : `Is ${firstName} here?`}</h3>
+          <h3 tabIndex={-1} data-focus={focusKey} className="type-panel-title"><Fade>{onOpen ? 'Urgent alert' : `Is ${firstName} here?`}</Fade></h3>
           <p className="type-message-text">{name}'s parent says {firstName} should be at training.</p>
-          <p className="type-detail">{detail}</p>
+          <p className="type-detail"><Fade>{detail}</Fade></p>
         </div>
       </div>
       <div className="ac-alert-actions">

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Fade } from './Fade';
 import { Icon } from './Icon';
 import { Shirt } from './Player';
 
@@ -23,11 +24,11 @@ export function ParentMessage({ status, number, title, text, facts = [], academy
     <article className="ac-message flex flex-1 flex-col">
       <div className="ac-message-top">
         <Shirt status={status} number={number} width={104} />
-        <h3 tabIndex={-1} data-focus={focusKey} className="type-message-title">{title}</h3>
+        <h3 tabIndex={-1} data-focus={focusKey} className="type-message-title"><Fade>{title}</Fade></h3>
       </div>
       <div className="ac-message-body flex-1">
         <div className="ac-notice type-detail"><Icon name="bell" size={18} weight={2.2} />Automated notice</div>
-        <p className="type-message-text">{text}</p>
+        <p className="type-message-text"><Fade>{text}</Fade></p>
         <dl>
           {facts.map(([label, value]) => (
             <div key={label} className="ac-fact">

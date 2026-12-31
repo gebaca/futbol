@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button } from '../../components';
+import { useRef, useState } from 'react';
+import { Button, Fade } from '../../components';
 import type { DemoStatus, GuardianView, Register } from '../../api/schemas';
 import { CoachPhone } from './CoachPhone';
 import { ParentPhone } from './ParentPhone';
@@ -37,38 +37,56 @@ export function DemoPage() {
   const [side, setSide] = useState<'coach' | 'parent'>('coach');
   const [round, setRound] = useState(0);
 
+  const phones = useRef<HTMLDivElement>(null);
+  const showSide = (next: 'coach' | 'parent') => {
+    setSide(next);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    phones.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  };
+
   const { local, server } = coach;
   const ready = local && server && guardian.data && demo.data;
-  const phone = 'h-[max(640px,calc(100dvh-1rem))] mx-auto max-w-[430px] overflow-hidden bg-surface xl:mx-0 xl:h-[844px] xl:w-[390px] xl:outline-3 xl:outline-on-attention';
+  const phone = 'h-[max(30rem,calc(100dvh-8.5rem))] mx-auto max-w-[430px] overflow-hidden bg-surface xl:mx-0 xl:h-[clamp(35rem,calc(100dvh-8rem),844px)] xl:w-[390px] xl:outline-3 xl:outline-on-attention';
+
+  const recorded = local ? Object.values(local.marks).every((mark) => mark.status !== 'unrecorded') : false;
+  const canMoveClock = ready && demo.data.clock < server.session.noticeAt;
+  const moveClock = <Button variant={recorded ? 'strong' : 'outline'} onClick={() => actions.moveClock.mutate()}>Move the clock to 17:48</Button>;
 
   return (
-    <main className="mx-auto max-w-7xl pb-10 xl:px-6">
-      <div className="px-5 pt-6 xl:px-0">
-        <h1 className="text-4xl leading-none font-extrabold">“Dani should be there”</h1>
-        <p className="mt-3 max-w-[60ch] text-lg">A coach takes the register. A parent disagrees with it. Both phones below work, with invented players and no real messages.</p>
-      </div>
+    <main className="mx-auto flex max-w-7xl flex-col pb-10 xl:flex-row xl:items-start xl:gap-10 xl:px-6 xl:pt-6 xl:pb-4">
+      {/* On a small screen these are separate rows, so the next step can stay in view above the phone. */}
+      <div className="max-xl:contents xl:sticky xl:top-6 xl:flex xl:w-72 xl:flex-none xl:flex-col xl:gap-5">
+        <div className="px-5 pt-6 xl:px-0 xl:pt-0">
+          <h1 className="text-4xl leading-none font-extrabold text-balance">“Dani should be there”</h1>
+          <p className="mt-3 max-w-[60ch] text-lg">A coach takes the register. A parent disagrees with it. Both phones here work, with invented players and no real messages.</p>
+        </div>
 
-      {!ready ? (
-        <p role="status" className="px-5 py-10 text-lg xl:px-0">{guardian.isError || demo.isError ? 'The demo could not load. Reload the page to try again.' : 'Loading the demo…'}</p>
-      ) : (
-        <div className="mt-5 flex flex-col gap-5 xl:flex-row xl:items-start xl:gap-10">
-          <section aria-label="Demo guide" className="flex flex-col gap-4 px-5 xl:sticky xl:top-6 xl:w-72 xl:flex-none xl:px-0">
-            <p role="status" className="type-row-title min-h-[4.6rem] xl:min-h-32">{nextStep(local, server, guardian.data, demo.data)}</p>
-            <div className="flex flex-wrap gap-2.5 xl:flex-col">
-              {demo.data.clock < server.session.noticeAt && <Button variant={Object.values(local.marks).some((mark) => mark.status === 'unrecorded') ? 'outline' : 'strong'} onClick={() => actions.moveClock.mutate()}>Move the clock to 17:48</Button>}
+        {!ready ? (
+          <p role="status" className="px-5 py-10 text-lg xl:px-0">{guardian.isError || demo.isError ? 'The demo could not load. Reload the page to try again.' : 'Loading the demo…'}</p>
+        ) : (
+          <>
+            <section aria-label="Next step" className="demo-step mt-4 flex flex-col gap-2.5 px-5 py-2.5 xl:mt-0 xl:p-0">
+              <p role="status" className="type-control max-xl:min-h-[2.6rem] xl:min-h-24 xl:text-xl"><Fade>{nextStep(local, server, guardian.data, demo.data)}</Fade></p>
+              {canMoveClock && recorded && moveClock}
               {demo.data.waiting && <Button variant="strong" onClick={() => actions.skipWait.mutate()}>Skip the 30 seconds</Button>}
+              <div role="group" aria-label="Phone to show" className="flex gap-2 xl:hidden">
+                {(['coach', 'parent'] as const).map((one) => (
+                  <button key={one} type="button" aria-pressed={side === one} data-variant="outline" onClick={() => showSide(one)} className="ac-button type-control flex-1 aria-pressed:bg-ink! aria-pressed:text-surface!"><span>{one === 'coach' ? "Coach's phone" : "Parent's phone"}</span></button>
+                ))}
+              </div>
+            </section>
+            <section aria-label="Demo controls" className="flex flex-wrap items-center gap-2.5 px-5 pt-1 pb-4 xl:flex-col xl:items-stretch xl:p-0">
+              {canMoveClock && !recorded && moveClock}
               <Button onClick={() => coach.setOnline(!local.online)}>{local.online ? "Cut the coach's signal" : "Restore the coach's signal"}</Button>
               <Button onClick={() => actions.reset.mutate(undefined, { onSuccess: () => { coach.clear(); setRound(round + 1); setSide('coach'); } })}>Start again</Button>
-            </div>
-            <p className="text-base">It's {demo.data.clock} in the demo.</p>
-          </section>
+              <p className="text-base"><Fade>{`It's ${demo.data.clock} in the demo.`}</Fade></p>
+            </section>
+          </>
+        )}
+      </div>
 
-          <div role="group" aria-label="Phone to show" className="ac-chips px-5 xl:hidden">
-            {(['coach', 'parent'] as const).map((one) => (
-              <button key={one} type="button" aria-pressed={side === one} data-variant="outline" onClick={() => setSide(one)} className="ac-button type-control flex-1"><span>{one === 'coach' ? "Coach's phone" : "Parent's phone"}</span></button>
-            ))}
-          </div>
-
+      {ready && (
+        <div ref={phones} className="xl:flex xl:gap-10">
           <section aria-label="The coach's phone" className={side === 'coach' ? '' : 'max-xl:hidden'}>
             <h2 className="mb-2 text-xl font-bold max-xl:sr-only">The coach's phone</h2>
             <div className={phone}><CoachPhone key={round} local={local} server={server} sync={coach.sync} clock={demo.data.clock} update={coach.update} onRetry={coach.retry} /></div>

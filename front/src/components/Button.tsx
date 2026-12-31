@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Fade } from './Fade';
 import { Icon, type IconName } from './Icon';
 
 export interface ButtonProps {
@@ -17,16 +18,17 @@ export interface ButtonProps {
 }
 
 export function Button({ children, variant = 'outline', size = 'control', icon, detail, label, grow, type = 'button', onClick }: ButtonProps) {
+  const words = typeof children === 'string' ? <Fade>{children}</Fade> : children;
   return (
     <button type={type} className={`ac-button type-${size}${grow ? ' flex-1' : ''}`} data-variant={variant} data-size={size} aria-label={label} onClick={onClick}>
       {icon && <Icon name={icon} />}
       {detail ? (
         <span>
-          <span className="type-control">{children}</span>
-          <span className="type-note">{detail}</span>
+          <span className="type-control">{words}</span>
+          <span className="type-note"><Fade>{detail}</Fade></span>
         </span>
       ) : (
-        <span>{children}</span>
+        <span>{words}</span>
       )}
     </button>
   );

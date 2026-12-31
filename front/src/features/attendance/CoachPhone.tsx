@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
-import { Button, Choice, FindPlayer, IconButton, Panel, PlayerRow, PlayerTile, ScreenHeader, StatusLabel, SyncBar, UrgentAlert } from '../../components';
+import { Button, Choice, Fade, FindPlayer, IconButton, Panel, PlayerRow, PlayerTile, ScreenHeader, StatusLabel, SyncBar, Toast, UrgentAlert } from '../../components';
+import type { ToastMessage } from '../../components/Toast';
 import type { Status } from '../../components/types';
 import type { Player, Register } from '../../api/schemas';
 import { answerNotHere, choiceDetail, currentAlert, fillPresent, firstName, openAlert, parentStatus, setStatus, shortName, undo, type LocalRegister } from './register';
@@ -30,6 +31,16 @@ const callOutForAlert = () => {
   }
 };
 
+/** "Sending changes…" stays up long enough to read, instead of flashing after every tap. */
+function useReadableSync(sync: Props['sync']): Props['sync'] {
+  const [shown, setShown] = useState(sync);
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(sync), sync === 'synced' ? 700 : 0);
+    return () => clearTimeout(timer);
+  }, [sync]);
+  return sync === 'synced' && shown === 'syncing' ? 'syncing' : sync;
+}
+
 interface Props {
   local: LocalRegister;
   server: Register;
@@ -44,6 +55,15 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
   const [picked, setPicked] = useState<number | null>(null);
   const [calling, setCalling] = useState(false);
   const [spoken, setSpoken] = useState('');
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const showToast = (text: string, icon: ToastMessage['icon'], tone?: ToastMessage['tone']) =>
+    setToast((last) => ({ id: (last?.id ?? 0) + 1, text, icon, tone }));
+  /** Says it to everyone: on the screen and to screen readers. */
+  const say = (text: string, icon: ToastMessage['icon']) => {
+    setSpoken(text);
+    showToast(text, icon);
+  };
+  const shownSync = useReadableSync(sync);
   const { container, focusNext } = useFocusAfter<HTMLDivElement>();
 
   const { players, session } = server;
@@ -68,6 +88,20 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
     if (newAlertId !== null) callOutForAlert();
   }, [newAlertId]);
 
+  // The bar and the alert panel announce these two themselves, so the toast is only for the eyes.
+  const [seenSync, setSeenSync] = useState(sync);
+  if (seenSync !== sync) {
+    setSeenSync(sync);
+    if (sync === 'offline') showToast('Offline. Changes are saved on this phone', 'offline');
+    else if (sync === 'failed') showToast('Not sent yet, but safe on this phone', 'failed');
+    else if (seenSync === 'offline') showToast(sync === 'syncing' ? 'Back online. Sending changes' : 'Back online. All changes saved', sync);
+  }
+  const [seenAlertId, setSeenAlertId] = useState<number | null>(null);
+  if (newAlertId !== null && newAlertId !== seenAlertId && alertPlayer) {
+    setSeenAlertId(newAlertId);
+    showToast(`Urgent: ${firstName(alertPlayer.name)}'s parent says ${firstName(alertPlayer.name)} should be here`, 'failed', 'urgent');
+  }
+
   const changeView = (next: Partial<typeof view>) => {
     const merged = { ...view, ...next };
     setView(merged);
@@ -79,14 +113,17 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
     const missing = Object.values(next.marks).filter((mark) => mark.status === 'absent').length;
     focusNext(focus);
     setPicked(null);
-    setSpoken(`${player.name} ${status === 'unrecorded' ? 'cleared' : status}. ${missing} absent.`);
+    const words = `${player.name} ${status === 'unrecorded' ? 'cleared' : status}. ${missing} absent.`;
+    // While the register is open, the shirt itself shows the change.
+    if (done && status !== 'unrecorded') say(words, status);
+    else setSpoken(words);
     update(next);
   };
 
   const tap = (player: Player) => {
     if (asked) {
       focusNext('alert');
-      setSpoken(`Answer the alert about ${firstName(asked.name)} first.`);
+      say(`Answer the alert about ${firstName(asked.name)} first`, 'failed');
     } else if (done) {
       focusNext('sheet');
       setPicked(player.id);
@@ -100,7 +137,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
 
   const call = () => {
     setCalling(true);
-    setSpoken('Calling the academy. This demo calls nobody.');
+    say('Calling the academy. This demo calls nobody.', 'phone');
     setTimeout(() => setCalling(false), 4000);
   };
 
@@ -112,7 +149,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
         const reopened = next.alert?.step === 'opened' && next.alert.id === server.alert?.id;
         focusNext(reopened ? 'alert' : 'title');
         setPicked(null);
-        setSpoken(`Undone: ${last.label}`);
+        say(`Undone: ${last.label}`, 'undo');
         update(next);
       }}>Undo</Button>
     );
@@ -140,14 +177,15 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
         <IconButton icon="sun" label="Outdoor mode" pressed={view.outdoor} onClick={() => changeView({ outdoor: !view.outdoor })} />
         <Button label={view.faces ? 'Shirts: show numbers instead of faces' : 'Faces: show faces instead of numbers'} onClick={() => changeView({ faces: !view.faces })}>{view.faces ? 'Shirts' : 'Faces'}</Button>
       </ScreenHeader>
-      <SyncBar state={sync} onRetry={onRetry} />
+      <Toast message={toast} />
+      <SyncBar state={shownSync} onRetry={onRetry} />
 
       <div className="type-prompt flex flex-none items-center gap-3 px-5 pt-2.5 pb-0.5">
-        <span tabIndex={-1} data-focus={done ? undefined : 'title'} className="flex-1 outline-none">{done ? 'Tap to correct a player' : "Tap anyone who isn't here"}</span>
-        <span role="img" aria-label={`${players.length - left} of ${players.length} recorded`}>{players.length - left}/{players.length}</span>
+        <span tabIndex={-1} data-focus={done ? undefined : 'title'} className="flex-1 outline-none"><Fade>{done ? 'Tap to correct a player' : "Tap anyone who isn't here"}</Fade></span>
+        <span role="img" aria-label={`${players.length - left} of ${players.length} recorded`}><Fade>{`${players.length - left}/${players.length}`}</Fade></span>
       </div>
 
-      <div className="relative min-h-52 flex-1">
+      <div className="relative min-h-40 flex-1">
         <svg aria-hidden="true" viewBox="0 0 390 590" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path d="M0 0h390v74H0ZM0 148h390v74H0ZM0 296h390v74H0ZM0 444h390v74H0Z" fill="var(--pitch-stripe)" />
           <g fill="none" stroke="var(--pitch-line)" strokeWidth="2">
@@ -156,7 +194,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
           </g>
         </svg>
         <div className="absolute inset-0 grid content-start gap-1.5 overflow-y-auto px-3 py-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(4.6rem, 1fr))', gridAutoRows: `minmax(${rowHeight}px, auto)` }}>
-          {players.map((player) => (
+          {players.map((player, i) => (
             <PlayerTile
               key={player.id}
               name={player.name}
@@ -169,6 +207,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
               showStatus={!done && statusOf(player) === 'present'}
               hint={done ? 'Tap to change' : statusOf(player) === 'unrecorded' ? 'Tap to mark absent' : 'Tap to clear'}
               focusKey={`tile-${player.id}`}
+              wave={i * 12}
               onClick={() => tap(player)}
             />
           ))}
@@ -185,7 +224,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
           onHere={() => record(asked, 'present', 'title')}
           onNotHere={() => {
             focusNext('title');
-            setSpoken(`${asked.name} is still missing. The parent and academy can see this.`);
+            say(`${asked.name} is still missing. The parent and academy can see this.`, 'absent');
             update(answerNotHere(local, asked, alert));
           }}
         />
@@ -236,7 +275,7 @@ export function CoachPhone({ local, server, sync, clock, update, onRetry }: Prop
             {undoButton('quiet')}
             <Button grow size="action" variant={absent ? 'primary' : 'quiet'} onClick={() => {
               focusNext('title');
-              setSpoken(`Register complete. ${absent} absent.`);
+              say(`Register complete. ${absent} absent.`, 'present');
               update(fillPresent(local, clock));
             }}>{left === players.length ? 'Everyone is here' : left === 1 ? 'Mark the last player present' : `Mark the other ${left} present`}</Button>
           </div>

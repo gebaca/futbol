@@ -75,7 +75,17 @@ Simple outlines with round ends. In code, use the Lucide equivalents: `Check`, `
 
 ## Motion
 
-Panels are revealed from the bottom in 0.32 seconds with `cubic-bezier(.16, 1, .3, 1)`. This happens only after a tap, never when a screen first opens. Nothing else moves. With reduced motion on, panels appear at once.
+Motion does two jobs: it confirms a tap, and it shows what changed. It stays inside the phone screens, and uses the four `motion-` values in `front/src/styles/tokens.css`. The case study page has a copy of them.
+
+- **A tap** shrinks the control at once, then eases back in `motion-change` (240ms).
+- **Changed text** fades in over `motion-change`. It is readable at once and never waits for another animation.
+- **Panels and alerts** are revealed from the bottom in `motion-enter` (320ms). A parent's notification drops in from the top.
+- **Shirts** change colour. "Mark the other 14 present" crosses the pitch as one short wave.
+- **Toasts** drop in at the top of the phone for four seconds. They repeat what the screen already says, never take a tap, and are hidden from screen readers, which get the same words from the status region.
+- An urgent alert stays in view until it is answered. A toast never replaces it.
+- With reduced motion on, things fade and nothing moves.
+
+CSS is enough for all of this. GSAP is kept for the tactical board.
 
 ## Access
 

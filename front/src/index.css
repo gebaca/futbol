@@ -2,9 +2,37 @@
 @import './styles/tokens.css';
 @import './styles/components.css';
 
+:root {
+  --page: #eef2ef;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* The next step stays above the phone. The height is in rem, so with large text, zoom or a very short
+   screen it scrolls away instead of covering the phone. */
+@media (max-width: 1279px) {
+  @media (min-height: 37.5rem) {
+    html:has(.demo-step) {
+      scroll-padding-top: 8rem;
+    }
+
+    .demo-step {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--page);
+      border-bottom: 2px solid var(--ink);
+    }
+  }
+}
+
 body {
   margin: 0;
-  background: #eef2ef;
+  background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;

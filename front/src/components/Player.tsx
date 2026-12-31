@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import { Fade } from './Fade';
 import { Icon, StatusMark } from './Icon';
 import { statusWords, type PortraitLook, type Status } from './types';
 
@@ -61,17 +62,19 @@ export interface PlayerTileProps {
   /** Spoken after the status. */
   hint?: string;
   focusKey?: string;
+  /** Milliseconds to wait before turning present, so a whole squad changes in a wave. */
+  wave?: number;
   onClick?: () => void;
 }
 
 const artWidth = { large: 78, medium: 66, small: 58 };
 
-export function PlayerTile({ name, number, status = 'unrecorded', label = name.split(' ')[0], view = 'shirt', portrait, size = 'large', showStatus, hint, focusKey, onClick }: PlayerTileProps) {
+export function PlayerTile({ name, number, status = 'unrecorded', label = name.split(' ')[0], view = 'shirt', portrait, size = 'large', showStatus, hint, focusKey, wave, onClick }: PlayerTileProps) {
   const id = useId();
   const long = label.split(/[ -]/).some((word) => word.length > 7);
   const text = long ? 'type-player-long' : size === 'large' ? 'type-player' : 'type-player-compact';
   return (
-    <button type="button" className="ac-tile" data-status={status} data-focus={focusKey} onClick={onClick} aria-label={`${name}, number ${number}, ${statusWords[status]}${hint ? `. ${hint}` : ''}`}>
+    <button type="button" className="ac-tile" style={wave ? { '--wave': `${wave}ms` } as CSSProperties : undefined} data-status={status} data-focus={focusKey} onClick={onClick} aria-label={`${name}, number ${number}, ${statusWords[status]}${hint ? `. ${hint}` : ''}`}>
       <svg aria-hidden="true" viewBox="0 0 78 74" width={artWidth[size]}>
         {view === 'shirt' ? (
           <ShirtArt status={status} number={number} id={id} />
@@ -125,7 +128,7 @@ export function PlayerRow({ name, detail, portrait, children }: PlayerRowProps) 
       </span>
       <div className="ac-grow">
         <div className="type-row-title">{name}</div>
-        <div className="type-detail">{detail}</div>
+        <div className="type-detail"><Fade>{detail}</Fade></div>
       </div>
       {children}
     </div>

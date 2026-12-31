@@ -1,4 +1,35 @@
-// Names and guidance only. The values are in src/styles/tokens.css.
+import css from '../styles/tokens.css?raw';
+
+// The guidance is here. The values are read from src/styles/tokens.css, so this page can't disagree with it.
+const read = (block = '') => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
+const base = read(css.match(/:root\s*{([^}]*)}/)?.[1]);
+const outdoorOnly = read(css.match(/\[data-theme="outdoor"\]\s*{([^}]*)}/)?.[1]);
+
+export function tokenValue(name: string, outdoor = false): string {
+  const value = (outdoor ? outdoorOnly[name] : undefined) ?? base[name] ?? '';
+  const other = value.match(/^var\(--([\w-]+)\)$/)?.[1];
+  return other ? tokenValue(other, outdoor) : value;
+}
+
+export const spaces = Object.keys(base).filter((name) => name.startsWith('space-'));
+
+export const sizes: { name: string; usage: string }[] = [
+  { name: 'target-min', usage: 'Smallest height of anything tappable.' },
+  { name: 'target-action', usage: 'Height of a main action.' },
+  { name: 'row-height', usage: 'Smallest height of a player row.' },
+  { name: 'bar-height', usage: 'Smallest height of the connection bar.' },
+  { name: 'radius-control', usage: 'Corners of buttons and fields.' },
+  { name: 'border-control', usage: 'Outline of buttons and fields.' },
+  { name: 'border-sheet', usage: 'Line above a correction panel.' },
+];
+
+export const motions: { name: string; usage: string }[] = [
+  { name: 'motion-press', usage: 'Hover on the case study page. A press itself is instant.' },
+  { name: 'motion-change', usage: 'Text fades, shirt colours, and the way back from a press.' },
+  { name: 'motion-enter', usage: 'Panels, alerts, messages and toasts arriving.' },
+  { name: 'motion-ease', usage: 'The curve for anything that moves.' },
+];
+
 export const colours: { name: string; usage: string }[] = [
   { name: "pitch-green", usage: "Identity green, the same in both themes. Use it for brand moments; use pitch-ground behind players." },
   { name: "pitch-ground", usage: "Screen ground behind the player grid." },
