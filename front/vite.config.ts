@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), { name: 'site-url', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE_URL%', siteUrl) } }],
   build: {
     rollupOptions: {
-      input: ['index.html', 'case-study/index.html'],
+      input: ['index.html', 'case-study/index.html', 'case-study/es/index.html'],
     },
   },
 })

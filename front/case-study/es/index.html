@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dani tendría que estar ahí</title>
+    <meta
+      name="description"
+      content="El móvil de una familia dice que Dani no está en el entrenamiento. La familia contaba con que sí. Así diseñé para el momento en que un registro y una persona no coinciden."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="«Dani tendría que estar ahí»: un caso de estudio de Gerard Bataller"
+    />
+    <meta
+      property="og:description"
+      content="El móvil de una familia dice que Dani no está en el entrenamiento. La familia contaba con que sí. Así diseñé para el momento en que un registro y una persona no coinciden."
+    />
+    <meta property="og:url" content="%SITE_URL%/case-study/es/" />
+    <meta property="og:image" content="%SITE_URL%/share-preview-es.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="«Dani tendría que estar ahí», junto al móvil de la familia y el del entrenador."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Saira:wght@400;600&display=swap"
+    />
+    <link rel="alternate" hreflang="en" href="%SITE_URL%/case-study/" />
+    <link rel="alternate" hreflang="es" href="%SITE_URL%/case-study/es/" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <nav class="site" aria-label="Páginas">
+      <a href="/demo">Demo</a><a href="/design-system">Sistema de diseño</a
+      ><a href="/case-study/es/" aria-current="page">Caso de estudio</a>
+      <a class="lang" href="/case-study/" lang="en" hreflang="en">English</a>
+    </nav>
+    <header class="hero">
+      <div class="in">
+        <div>
+          <h1>«Dani tendría que estar ahí»</h1>
+          <p class="lead">
+            El móvil de una familia dice que Dani no está en el entrenamiento. La familia contaba con que sí. Así diseñé para el momento en que un registro y una persona no coinciden.
+          </p>
+          <dl>
+            <dt>Producto</dt>
+            <dd>Una app para academias de fútbol: entrenadores, familias y dirección</dd>
+            <dt>Mi papel</dt>
+            <dd>Product manager: problema, reglas, prioridades y decisiones</dd>
+            <dt>Autor</dt>
+            <dd>
+              Gerard Bataller<br /><a href="https://www.gerardbataller.com"
+                >gerardbataller.com</a
+              >
+              ·
+              <a
+                href="https://www.linkedin.com/in/gerard-bataller-canet-963394372/"
+                >LinkedIn</a
+              >
+            </dd>
+            <dt>Experiencia</dt>
+            <dd>
+              Desarrollador frontend y diseñador UX/UI, con experiencia en la aseguradora Mutua Madrileña
+            </dd>
+            <dt>Estado</dt>
+            <dd>
+              <a href="/demo">Demo funcional del frontend</a> (en inglés, como las capturas de esta página) con la asistencia y los mensajes a las familias. Usa datos inventados y no tiene backend conectado. Aún no la han probado entrenadores ni familias.
+            </dd>
+          </dl>
+        </div>
+        <div class="pair">
+          <svg class="lines" aria-hidden="true" viewBox="0 0 760 380">
+            <path d="M0 190H760" />
+            <circle cx="380" cy="190" r="150" />
+          </svg>
+          <figure>
+            <figcaption>
+              <b>La familia, 17:45</b>«Dani consta como ausente»
+            </figcaption>
+            <div class="phone">
+              <img
+                src="../ParentAbsent.png"
+                width="780"
+                height="1688"
+                alt="Pantalla de la familia, en inglés: Dani consta como ausente, con dos botones, explicar la ausencia y «Dani tendría que estar ahí»."
+              />
+            </div>
+          </figure>
+          <figure>
+            <figcaption><b>El entrenador, 17:46</b>«¿Está Dani aquí?»</figcaption>
+            <div class="phone">
+              <img
+                src="../CoachAlert.png"
+                width="780"
+                height="1688"
+                alt="Pantalla del entrenador, en inglés: la lista de asistencia con un panel negro urgente que pregunta si Dani está, y botones para responder que no o que sí."
+              />
+            </div>
+          </figure>
+        </div>
+      </div>
+    </header>
+    <nav aria-label="Secciones">
+      <a href="#problem">El problema</a><a href="#record">El registro</a
+      ><a href="#parent">El mensaje</a><a href="#disagree">Prueba la alerta</a
+      ><a href="#library">La biblioteca</a><a href="#reviews">Las revisiones</a
+      ><a href="#ai">Trabajar con IA</a><a href="#unknown">Lo que no sé</a>
+    </nav>
+
+    <main>
+      <section class="band" id="problem">
+        <div class="in two">
+          <div>
+            <h2>Nadie sabe qué se registró ni a quién se avisó</h2>
+            <p>
+              Muchas academias de fútbol funcionan con grupos de WhatsApp, hojas de cálculo, PDF y papel. El entrenador apunta quién ha venido. Una familia pregunta en el grupo. La dirección se entera más tarde, si es que se entera.
+            </p>
+            <p>
+              Cada herramienta funciona por separado. El problema empieza entre ellas, cuando falta un menor y tres personas tienen tres versiones de la verdad.
+            </p>
+            <p>
+              Elegí este problema después de hablar con un profesional de academias de fútbol con una gran trayectoria, que tenía la idea de crear un software pensado para ellas.
+            </p>
+          </div>
+          <div>
+            <h3>Tres personas, un registro</h3>
+            <ul class="rules">
+              <li>
+                <b>El entrenador</b> está en el campo, a menudo al sol, con una mano libre y el equipo esperando.
+              </li>
+              <li>
+                <b>La familia</b> quiere saber que su hijo o hija está bien, y quién se lo está diciendo.
+              </li>
+              <li>
+                <b>La dirección</b> paga, y responde cuando algo sale mal.
+              </li>
+            </ul>
+            <p>
+              Esto sale de aquella conversación y del análisis de producto que escribí después con ayuda de la IA. Todavía no he entrevistado a entrenadores ni a familias.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="record" style="background: var(--soft)">
+        <div class="in">
+          <div class="two">
+            <div>
+              <h2>Primero, que registrar bien sea rápido</h2>
+              <p>
+                Casi todo el equipo viene a casi todos los entrenamientos. Por eso el entrenador solo toca a quienes <b>no</b> han venido, y marca al resto como presente con un solo botón.
+              </p>
+            </div>
+            <div>
+              <p>
+                Comparé tres propuestas. Elegí el campo, porque los 16 jugadores caben en una pantalla, y añadí la lista de «quién falta» de la tercera, porque es la que mejor resuelve los retrasos.
+              </p>
+            </div>
+          </div>
+          <div class="three">
+            <figure>
+              <figcaption>
+                <b>Lista del equipo</b>Fotos y nombres completos, pero solo nueve jugadores a la vista
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../Main.png"
+                  width="780"
+                  height="1688"
+                  alt="Propuesta de lista: una lista de jugadores con fotos."
+                />
+              </div>
+            </figure>
+            <figure class="chosen">
+              <figcaption>
+                <b>El equipo en el campo, la elegida</b>Todos a la vista, sin fotos al principio
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../Pitch.png"
+                  width="780"
+                  height="1688"
+                  alt="Propuesta del campo: dieciséis camisetas sobre un campo verde, dos de ellas negras por ausencia."
+                />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>
+                <b>Primero, quién falta</b>La mejor para los retrasos, más lenta de repasar
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../Missing.png"
+                  width="780"
+                  height="1688"
+                  alt="Propuesta de ausentes primero: quienes faltan aparecen arriba, con botones para marcar su llegada."
+                />
+              </div>
+            </figure>
+          </div>
+          <div
+            class="two"
+            style="margin-top: clamp(36px, 5vw, 64px); align-items: center"
+          >
+            <div>
+              <h3>Después, protegerlo</h3>
+              <ul class="rules">
+                <li>
+                  Mientras la lista está abierta, un segundo toque corrige un error.
+                </li>
+                <li>
+                  Una vez completa, un toque abre las opciones. Un toque accidental no puede cambiarla.
+                </li>
+                <li>Deshacer dice qué va a deshacer: «Deshacer: Dani ausente».</li>
+                <li>
+                  Sin cobertura, los cambios se guardan en el móvil, y la pantalla lo dice.
+                </li>
+              </ul>
+              <div class="bank">
+                <h3>En banca</h3>
+                <p>
+                  Una lista completa es como un movimiento contabilizado. No se edita a escondidas. Se corrige, y la persona afectada también se entera de la corrección.
+                </p>
+              </div>
+            </div>
+            <figure style="max-width: 330px; margin: auto">
+              <div class="phone">
+                <img
+                  loading="lazy"
+                  src="../RegisterComplete.png"
+                  width="780"
+                  height="1688"
+                  alt="La lista terminada: catorce camisetas blancas, dos negras y un panel amarillo que dice que faltan 2 jugadores."
+                />
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="parent">
+        <div class="in">
+          <div class="two">
+            <h2>Después, contar a la familia solo lo que es cierto</h2>
+            <p>
+              Quince minutos después de empezar el entrenamiento, la familia de quien falta recibe un único mensaje automático. Indica que es automático y lo firma la academia, para que nunca parezca una nota personal del entrenador.
+            </p>
+          </div>
+          <div class="three">
+            <figure>
+              <figcaption>
+                <b>Lo mínimo posible</b>La pantalla bloqueada muestra nombre, equipo y hora. Sin apellidos, foto ni lugar.
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../ParentLock.png"
+                  width="780"
+                  height="1688"
+                  alt="Notificación en la pantalla bloqueada, en inglés: Dani consta como ausente, Under-12 Blue, 17:45."
+                />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>
+                <b>Asumir el error</b>Una corrección dice qué estaba mal y pide perdón con claridad.
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../ParentCorrection.png"
+                  width="780"
+                  height="1688"
+                  alt="Corrección, en inglés: Dani está en el entrenamiento. Se marcó su ausencia por error. Sentimos el susto."
+                />
+              </div>
+            </figure>
+            <figure>
+              <figcaption>
+                <b>Reconocer el retraso</b>Si el entrenador no tenía cobertura, el mensaje dice cuándo se registró la ausencia y por qué llega tarde.
+              </figcaption>
+              <div class="phone crop">
+                <img
+                  loading="lazy"
+                  src="../ParentLate.png"
+                  width="780"
+                  height="1688"
+                  alt="Mensaje con retraso, en inglés: ausencia registrada a las 17:36 y enviada a las 19:10 porque el móvil del entrenador no tenía conexión."
+                />
+              </div>
+            </figure>
+          </div>
+          <div class="two" style="margin-top: 28px">
+            <div class="bank" style="margin: 0">
+              <h3>En banca: pendiente no es hecho</h3>
+              <p>
+                El entrenador ve «Mensaje pendiente de conexión» hasta que se ha enviado de verdad, igual que un cliente debería ver un pago como pendiente hasta que se completa.
+              </p>
+            </div>
+            <div class="bank" style="margin: 0">
+              <h3>En banca: minimización de datos</h3>
+              <p>
+                Otra persona puede ver el móvil de la familia, o el del entrenador. El motivo de una ausencia, como una enfermedad, solo aparece cuando el entrenador abre la ficha de ese jugador.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band dark" id="disagree">
+        <div class="in">
+          <div class="two">
+            <h2>Cuando no coinciden, ambas partes ven cada paso</h2>
+            <div>
+              <p>
+                En mi documento original, la familia solo podía responder con un motivo. Una respuesta urgente podía quedarse sin leer durante el entrenamiento. Por eso «Dani tendría que estar ahí» avisa al entrenador y a la academia, y siempre ofrece llamar.
+              </p>
+              <p>
+                <b>Pruébalo.</b> Empieza en el móvil de la familia y responde después como entrenador.
+              </p>
+            </div>
+          </div>
+          <div>
+            <noscript
+              ><p>
+                <b
+                  >Esta demo necesita JavaScript. El resto de la página funciona sin él.</b
+                >
+              </p></noscript
+            >
+            <p class="now" id="now" role="status"></p>
+            <div class="demo">
+              <div>
+                <h3>El móvil de la familia</h3>
+                <div class="scr" id="parent-phone"></div>
+              </div>
+              <div>
+                <h3>El móvil del entrenador</h3>
+                <div class="scr" id="coach-phone"></div>
+              </div>
+            </div>
+            <button class="restart" id="restart" type="button">
+              Empezar de nuevo
+            </button>
+          </div>
+          <div class="three" style="margin-top: 48px">
+            <div>
+              <h3>«Abierta» no es «comprobando»</h3>
+              <p>La familia solo ve lo que la app sabe.</p>
+            </div>
+            <div>
+              <h3>Las buenas noticias no esperan</h3>
+              <p>
+                Las correcciones normales esperan 30 segundos, para que se puedan deshacer. Las respuestas a una alerta se envían al momento.
+              </p>
+            </div>
+            <div>
+              <h3>«No está» no es el final</h3>
+              <p>Dani sigue arriba en la lista del entrenador hasta que aparezca.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="library">
+        <div class="in two" style="align-items: center">
+          <div>
+            <h2>La misma idea mantiene útil una biblioteca compartida</h2>
+            <p>
+              Los entrenadores también comparten ejercicios. Sin reglas, una biblioteca se llena de copias que nadie encuentra. Es la versión futbolística de un catálogo de productos que nadie gestiona.
+            </p>
+            <ul class="rules">
+              <li>
+                <h3>Un único lugar evidente</h3>
+                Seis categorías pasaron a ser cinco, porque «Táctica» y «Juego colectivo» se solapaban.
+              </li>
+              <li>
+                <h3>Fácil de guardar, más exigente al publicar</h3>
+                Con un título y una categoría se guarda un borrador privado. El resto solo hace falta para compartirlo.
+              </li>
+              <li>
+                <h3>Preguntar una sola vez por los duplicados</h3>
+                Los ejercicios parecidos aparecen mientras el entrenador escribe. Al publicar, solo se detiene si hay uno casi igual, y no se admite un título idéntico.
+              </li>
+              <li>
+                <h3>Un objetivo mejor</h3>
+                Descarté el objetivo de que el 80 % de los ejercicios tuviera una variante vinculada, porque premiaba crear más. Ahora se mide la reutilización: más del 40 % en seis meses.
+              </li>
+            </ul>
+          </div>
+          <div class="pair">
+            <figure>
+              <div class="phone">
+                <img
+                  loading="lazy"
+                  src="../LibraryList.png"
+                  width="780"
+                  height="1688"
+                  alt="Biblioteca de ejercicios, en inglés, filtrada para sub-12 y 14 jugadores."
+                />
+              </div>
+            </figure>
+            <figure>
+              <div class="phone">
+                <img
+                  loading="lazy"
+                  src="../LibraryExercise.png"
+                  width="780"
+                  height="1688"
+                  alt="Ejercicio de rondo básico 4 contra 2, en inglés, con un dibujo, su leyenda y sus datos."
+                />
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="reviews" style="background: var(--soft)">
+        <div class="in">
+          <div class="two">
+            <h2>Las revisiones llevaron a 43 correcciones. Estas tres fueron las más importantes</h2>
+            <p>
+              Cada parte pasó una revisión de diseño y accesibilidad antes de seguir. La primera versión de la lista obtuvo 24 puntos de 40 en diseño. La IA hizo estas revisiones sobre su propio trabajo, así que no sustituyen a usuarios reales.
+            </p>
+          </div>
+          <div class="before">
+            <h3>«No está» no llevaba a ninguna parte</h3>
+            <p>
+              <b>Antes</b>El entrenador confirmaba que faltaba un menor, y la app volvía a una lista normal.
+            </p>
+            <p>
+              <b>Después</b>Dani sigue arriba como urgente, con un botón para llamar a la academia.
+            </p>
+          </div>
+          <div class="before">
+            <h3>La app decía que se había avisado a la familia, sin cobertura</h3>
+            <p>
+              <b>Antes</b>Aparecía «Familia avisada a las 17:45» con el móvil sin conexión.
+            </p>
+            <p>
+              <b>Después</b>«Mensaje pendiente de conexión», hasta que se ha enviado.
+            </p>
+          </div>
+          <div class="before">
+            <h3>Salir de un formulario borraba el trabajo del entrenador</h3>
+            <p>
+              <b>Antes</b>Volver atrás eliminaba un ejercicio nuevo sin decir nada.
+            </p>
+            <p>
+              <b>Después</b>Los borradores se guardan mientras el entrenador escribe, y eliminar uno se puede deshacer.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="ai">
+        <div class="in">
+          <h2>Quién hizo qué, trabajando con IA</h2>
+          <div class="three" style="margin-top: 0">
+            <div>
+              <h3>Lo que hice yo</h3>
+              <p>
+                Escribí el análisis de producto con ayuda de la IA: el problema, los usuarios, las historias y las reglas de privacidad. Elegí entre las opciones en cada paso y aprobé cada plan antes de que se dibujara nada.
+              </p>
+            </div>
+            <div>
+              <h3>Lo que hizo la IA</h3>
+              <p>
+                Claude, la IA de Anthropic, dibujó las pantallas, construyó el prototipo y el sistema de diseño, hizo las revisiones y redactó el borrador de esta página. También propuso la mayoría de las opciones, normalmente con una recomendación con la que estuve de acuerdo.
+              </p>
+            </div>
+            <div>
+              <h3>Dónde marqué el rumbo</h3>
+              <p>
+                Paré la primera ronda de diseño hasta que se me explicaron las herramientas. Añadí el estado «Tarde», que faltaba en mi propio documento. Vi cada lista de correcciones antes de que se cambiara nada.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band wait" id="unknown">
+        <div class="in">
+          <h2>Lo que todavía no sé</h2>
+          <p>
+            Ningún entrenador ni ninguna familia ha usado esto. Mis cifras a 90 días, como que se abra el 60 % de los mensajes a las familias, son objetivos y no resultados. Esto es lo que probaría primero.
+          </p>
+          <ul class="rules" style="margin-top: 28px">
+            <li>
+              <h3>¿Puede un entrenador completar la lista en 30 segundos?</h3>
+              <p>
+                Cronometrar a dos entrenadores con un equipo real, en un campo y a plena luz del día.
+              </p>
+            </li>
+            <li>
+              <h3>¿El mensaje de ausencia informa o asusta?</h3>
+              <p>
+                Enseñárselo a familias en un móvil bloqueado y preguntar qué harían después.
+              </p>
+            </li>
+            <li>
+              <h3>¿Contestará alguien al teléfono de la academia?</h3>
+              <p>
+                La vía urgente depende de ello. Comprobarlo con la dirección de una academia antes de construirla.
+              </p>
+            </li>
+            <li>
+              <h3>¿Y si hay dos tutores registrados?</h3>
+              <p>
+                Decidir con un delegado de protección de datos si se avisa a ambos, y si cada uno ve la explicación del otro.
+              </p>
+            </li>
+            <li>
+              <h3>¿Es demasiado preguntar por «Enfermedad»?</h3>
+              <p>
+                Es información de salud sobre un menor. Pedir a la misma persona que lo revise.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="in">
+        <svg
+          class="kickoff"
+          aria-hidden="true"
+          viewBox="0 0 1200 64"
+          preserveAspectRatio="xMidYMin slice"
+        >
+          <path pathLength="1" d="M600 2H0" />
+          <path pathLength="1" d="M600 2H1200" />
+          <path class="arc" pathLength="1" d="M542 2A58 58 0 0 0 658 2" />
+          <circle cx="600" cy="6" r="6" />
+        </svg>
+        <p>
+          Los jugadores, los retratos y la academia Vallverd son inventados. En este trabajo no aparece ningún menor real.
+        </p>
+        <p>
+          <b>Gerard Bataller</b><br /><a href="https://www.gerardbataller.com"
+            >gerardbataller.com</a
+          >
+          ·
+          <a href="https://www.linkedin.com/in/gerard-bataller-canet-963394372/"
+            >LinkedIn</a
+          ><br /><a href="mailto:gerard.bataller.canet@gmail.com"
+            >gerard.bataller.canet@gmail.com</a
+          >
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="../demo.js"></script>
+  </body>
+</html>
